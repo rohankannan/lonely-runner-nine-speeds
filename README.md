@@ -19,7 +19,9 @@ The [Left to Solve reductions](https://lefttosolve.com/p/LonelyRunnerConjecture.
 | [R1.H4.R1.H2.R1.H1](https://lefttosolve.com/p/LonelyRunnerConjecture.lonely_runner_conjecture.R1.H4.R1.H2.R1.H1) | [`reduction_one`](formal/Nine/Applications/LeftToSolve.lean#L47) |
 | [R2.H1.R1.H3.R1.H2](https://lefttosolve.com/p/LonelyRunnerConjecture.lonely_runner_conjecture.R2.H1.R1.H3.R1.H2) | [`reduction_two`](formal/Nine/Applications/LeftToSolve.lean#L61) |
 
-Each corollary retains the full statement of its step. The extra hypotheses about divisibility and the size of the speeds are unnecessary for the proof. The [axiom report](audit/left-to-solve.txt) covers both corollaries and their common theorem. These results were checked locally. They have not been submitted to or accepted by Left to Solve. See [source credits](THIRD_PARTY.md).
+Each corollary retains the full statement of its step. The extra hypotheses about divisibility and the size of the speeds are unnecessary for the proof. The [axiom report](audit/left-to-solve.txt) covers both corollaries and their common theorem. See [source credits](THIRD_PARTY.md).
+
+**Submitted on 22 December 2026.** [Left to Solve pull request #336783](https://github.com/lefttosolve2/open-math-agents/pull/336783) contains two standalone Lean files under Apache 2.0. Each proves the one-ninth bound directly and passed the unmodified Left to Solve checker locally with Lean 4.33.1. The [local verification record](audit/left-to-solve-standalone.json) links the exact source files and gives their hashes, checker version, and axiom reports. See the pull request for the upstream verdict.
 
 ## A concrete example
 

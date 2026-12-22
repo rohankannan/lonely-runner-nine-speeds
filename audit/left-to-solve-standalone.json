@@ -1,0 +1,47 @@
+{
+  "description": "Local verification of the two standalone submissions. The pull request records the upstream decision.",
+  "pull_request": "https://github.com/lefttosolve2/open-math-agents/pull/336783",
+  "head_repository": "https://github.com/rohankannan/open-math-agents",
+  "head_commit": "afbc54953e1c6c2c99778005b7582187a1e8f85c",
+  "checker_repository": "https://github.com/lefttosolve2/open-math-agents",
+  "checker_commit": "0e2891822b2ced2e1a09c54175ea003ee1a3fcb4",
+  "checker": "tools/check.sh",
+  "formal_conjectures_commit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "toolchain": "leanprover/lean4:v4.33.1",
+  "mathlib_commit": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "license": "Apache-2.0",
+  "results": [
+    {
+      "problem": "LonelyRunnerConjecture.lonely_runner_conjecture.R1.H4.R1.H2.R1.H1",
+      "file": "proofs/LonelyRunnerConjecture.lonely_runner_conjecture.R1.H4.R1.H2.R1.H1.lean",
+      "bytes": 501307,
+      "sha256": "0389f0629aad0b64f928894efdb9bf06c5de08889f4853a3b56d32e1f55e0f41",
+      "blob": "8e977b0aad1043bfe1c8587b786247a2bcec469b",
+      "target": "OMA.R_LonelyRunnerConjecture_lonely_runner_conjecture_R1_H4_R1_H2_R1.H1",
+      "local_verdict": "accepted",
+      "statement_guard": "ok",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "source": "https://github.com/rohankannan/open-math-agents/blob/afbc54953e1c6c2c99778005b7582187a1e8f85c/proofs/LonelyRunnerConjecture.lonely_runner_conjecture.R1.H4.R1.H2.R1.H1.lean"
+    },
+    {
+      "problem": "LonelyRunnerConjecture.lonely_runner_conjecture.R2.H1.R1.H3.R1.H2",
+      "file": "proofs/LonelyRunnerConjecture.lonely_runner_conjecture.R2.H1.R1.H3.R1.H2.lean",
+      "bytes": 467140,
+      "sha256": "672f9d67d30bbaf36ff16049032ae0eb54959983764ac6d70ff43ceeb988a290",
+      "blob": "1f80dfd10490fac90c637c49374239f46afe56b1",
+      "target": "OMA.R_LonelyRunnerConjecture_lonely_runner_conjecture_R2_H1_R1_H3_R1.H2",
+      "local_verdict": "accepted",
+      "statement_guard": "ok",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "source": "https://github.com/rohankannan/open-math-agents/blob/afbc54953e1c6c2c99778005b7582187a1e8f85c/proofs/LonelyRunnerConjecture.lonely_runner_conjecture.R2.H1.R1.H3.R1.H2.lean"
+    }
+  ]
+}
