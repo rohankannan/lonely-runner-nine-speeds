@@ -1,0 +1,1031 @@
+% Self-contained LaTeX source. Compile twice with pdfLaTeX.
+\documentclass[11pt,reqno,letterpaper]{amsart}
+\usepackage[letterpaper,textwidth=5.85in,textheight=8.7in,centering,
+  headheight=14pt,headsep=19pt]{geometry}
+\usepackage{amssymb,booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+
+\hypersetup{
+  pdftitle={A one-ninth bound in the lonely runner problem for nine speeds without a distinct Schur triple},
+  pdfauthor={Rohan Kannan},
+  pdfsubject={The nine-speed case of the conjecture of Yi, Gill, Kim and Bu on maximum loneliness},
+  pdfkeywords={lonely runner problem, Schur triples, simultaneous Diophantine approximation, Lean}
+}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\distZ}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\set}[1]{\{#1\}}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\code}[1]{\textnormal{\small\texttt{#1}}}
+\newcommand{\dd}{\delta}
+\newcommand{\NN}{\mathcal N}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\Exh}{\mathsf{Exhausted}}
+\newcommand{\arxivref}[1]{\href{https://arxiv.org/abs/#1}{\texttt{arXiv:#1}}}
+\setlength{\emergencystretch}{1.3em}
+\setlength{\tabcolsep}{5pt}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+
+\title[Nine speeds without a distinct Schur triple]{A one-ninth bound in the lonely runner problem\\
+  for nine speeds without a distinct Schur triple}
+\author[Rohan Kannan]{Rohan Kannan}
+\date{December 22, 2026}
+\subjclass[2020]{Primary 11J71, Secondary 11H06, 11K60}
+\keywords{Lonely runner problem, Schur triples, geometry of numbers, Lean}
+\thanks{This work was carried out independently.}
+
+\begin{document}
+\begin{abstract}
+Let \(V\) be a set of nine positive integers with no distinct
+\(a,b,c\in V\) satisfying \(a+b=c\). We prove that there is a time
+\(t\) at which every \(tv\), \(v\in V\), has distance at least
+\(1/9\) from the nearest integer. This proves the nine-speed case
+of a conjecture of Yi, Gill, Kim and Bu. We first obtain a bound of
+\(2/17\) for eight speeds outside one exceptional family. Comparing
+the order of the coordinates on a rational plane rules out this
+family at the nine-speed step. Orthogonal projections then bound
+the product of the speeds in a hypothetical counterexample. We
+formalize the proof in Lean, including the final calculation over
+\(32\) primes and four direct moduli.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:introduction}
+
+For \(x\in\R\) write \(\distZ{x}=\min_{m\in\Z}\abs{x-m}\).
+A runner of speed \(v\) on a track of circumference one is at
+distance \(\distZ{tv}\) from the starting point at time \(t\).
+For a nonempty finite set \(V\) of positive integers define its
+\emph{maximum loneliness} by
+\[
+  L(V)=\max_{0\le t\le 1}\ \min_{v\in V}\distZ{tv}.
+\]
+We call \(a,b,c\in V\) a \emph{distinct Schur triple} if they are
+pairwise distinct and \(a+b=c\). In particular, a pair \(a,2a\)
+alone imposes no restriction.
+
+Yi, Gill, Kim and Bu \cite[Conjecture~1.20]{YGKB} asked whether every
+\(n\)-element set \(V\) with \(n\ge4\) and \(L(V)<1/n\) contains a
+distinct Schur triple. They established this for \(4\le n\le7\).
+We consider \(n=9\).
+
+\begin{theorem}\label{thm:main}
+Let \(v_1,\ldots,v_9\) be distinct positive integers, none of which
+is the sum of two distinct others. There is a time \(0<t<1\) such that
+\begin{equation}\label{eq:target}
+  \min_{1\le h\le 9}\distZ{t v_h}\ \ge\ \frac19 .
+\end{equation}
+The earliest such time has the form \(t=(9j+1)/(9v_i)\) for some
+\(1\le i\le9\) and integer \(0\le j<v_i\).
+\end{theorem}
+
+The starting point plays the role of a stationary tenth runner.
+The ordinary ten-runner result of Trakulthongchai \cite{Trakul}
+gives \(1/10\) for nine moving speeds. The ordinary nine-runner
+result \cite{Rosenfeld,Trakul} gives \(1/9\) for eight moving speeds.
+The additive hypothesis in Theorem~\ref{thm:main} lets us retain
+the latter bound when the ninth speed is added.
+
+\subsection{Outline of the proof}
+The key intermediate assertion gives \(2/17\) for eight speeds
+unless they are the first eight multiples of a single integer.
+Suppose a rational plane contains the nine-speed vector. In a
+direction where two absolute coordinates agree, at most eight
+distinct speeds remain. We show that if every such direction with
+nonzero coordinates gives the exceptional set, the entire plane
+satisfies a signed relation on three coordinates. This contradicts
+the hypothesis of Theorem~\ref{thm:main}.
+
+The resulting gain \(2/17-1/9=1/153\) has two uses. It controls
+short vectors congruent to multiples of the speed vector, and it
+allows us to move one runner while keeping the other eight far
+enough from the start. Bounds from higher-dimensional subspaces
+then reduce the problem to a finite list of moduli. We give the
+four tests for each residue class in Section~\ref{sec:tests}
+and the exhaustive search in Section~\ref{sec:search}. An independent
+calculation with a longer list of primes is described in
+Appendix~\ref{app:census}.
+
+The choice of the eight-speed bound and the use of projections
+are motivated by the seven- and eight-speed spectrum arguments
+in \cite{Davis8,Davis7} and by the reduced bases in \cite{YGKB}.
+We prove the intermediate bounds used here as part of the
+induction. The modular search builds on the methods of
+\cite{Rosenfeld,Trakul}.
+
+\subsection{Endpoints}
+The rational form of the conclusion follows from a general
+observation that we will also use in the finite search.
+
+\begin{lemma}\label{lem:endpoint}
+Let \(v_1,\ldots,v_k\) be positive integers and \(0<\dd\le 1/2\).
+If \(\min_h\distZ{t v_h}\ge\dd\) for some real \(t\), then the least
+nonnegative time with this property is one of the numbers
+\[
+       \frac{j+\dd}{v_i},\qquad
+       1\le i\le k,\quad j\in\Z,\quad 0\le j<v_i .
+\]
+\end{lemma}
+\begin{proof}
+By periodicity take a feasible \(t\in[0,1)\). For
+\(n_h=\floor{tv_h}\), the intervals
+\[
+  \left[\frac{n_h+\dd}{v_h},\frac{n_h+1-\dd}{v_h}\right],
+  \qquad 1\le h\le k,
+\]
+all contain \(t\). Their largest left endpoint is feasible and
+at most \(t\). Taking the smallest feasible member of the finite
+list proves the claim.
+\end{proof}
+
+\begin{example}\label{ex:sample}
+For \(V=\{5,9,10,20,24,26,27,38,41\}\), both \(5,10\) and
+\(10,20\) are allowed doublings. At \(t=5/171\) the residues
+of \(5v\) modulo \(171\), in the order just given, are
+\[
+   25,\ 45,\ 50,\ 100,\ 120,\ 130,\ 135,\ 19,\ 34 .
+\]
+All lie in \([19,152]\). The speed \(38\) attains equality in
+\eqref{eq:target}. To see that this time is the earliest, speed
+\(5\) first forces \(t\ge 1/45\). At that time speed \(41\) has
+left the allowed arc and next enters at \(10/369\). At \(10/369\)
+speed \(38\) is outside the arc and next enters at
+\(10/342=5/171\). See Figure~\ref{fig:circle}.
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+% The scale is two picture units per residue modulo 171.
+\setlength{\unitlength}{1.05pt}
+\begin{picture}(350,38)(-4,-16)
+  \linethickness{.4pt}
+  \put(0,0){\line(1,0){342}}
+  \put(0,-3){\line(0,1){6}}\put(342,-3){\line(0,1){6}}
+  \put(38,-4){\line(0,1){8}}\put(304,-4){\line(0,1){8}}
+  \linethickness{1.25pt}\put(38,0){\line(1,0){266}}
+  \put(0,-11){\makebox(0,0){\small \(0\)}}
+  \put(38,-11){\makebox(0,0){\small \(1/9\)}}
+  \put(304,-11){\makebox(0,0){\small \(8/9\)}}
+  \put(342,-11){\makebox(0,0){\small \(1\)}}
+  \put(38,0){\circle*{4}}\put(50,0){\circle*{4}}
+  \put(68,0){\circle*{4}}\put(90,0){\circle*{4}}
+  \put(100,0){\circle*{4}}\put(200,0){\circle*{4}}
+  \put(240,0){\circle*{4}}\put(260,0){\circle*{4}}
+  \put(270,0){\circle*{4}}
+  \footnotesize
+  \put(37,10){\makebox(0,0){\(38\)}}\put(51,10){\makebox(0,0){\(5\)}}
+  \put(68,10){\makebox(0,0){\(41\)}}\put(89,10){\makebox(0,0){\(9\)}}
+  \put(101,10){\makebox(0,0){\(10\)}}\put(200,10){\makebox(0,0){\(20\)}}
+  \put(240,10){\makebox(0,0){\(24\)}}\put(258,10){\makebox(0,0){\(26\)}}
+  \put(272,10){\makebox(0,0){\(27\)}}
+\end{picture}
+\caption{Positions at \(t=5/171\), labelled by speed. The thick
+segment marks the allowed arc \([1/9,8/9]\).}
+\label{fig:circle}
+\end{figure}
+
+\section{Induction and rational planes}\label{sec:plane}
+
+We also write \(L(v)\) for a vector of nonzero integer speeds.
+The maximum exists by continuity. A permutation, a change of sign
+of any coordinate, or removal of a repeated absolute value leaves
+\(L\) unchanged. Multiplying all coordinates by a common nonzero
+integer has the same property by periodicity. Thus we may work
+with positive distinct speeds and assume that \(v\) is
+\emph{primitive}, meaning \(\gcd(v_1,\ldots,v_k)=1\).
+
+For \(1\le k\le9\) put
+\begin{equation}\label{eq:delta}
+  \dd_k=
+  \begin{cases}
+     1/(k+1) & \text{if } 1\le k\le 7,\\
+     2/17    & \text{if } k=8,\\
+     1/9     & \text{if } k=9.
+  \end{cases}
+\end{equation}
+A tuple of \(k\) distinct positive integers is \emph{eligible}
+if it satisfies the following additional conditions when applicable.
+For \(k=8\) its set of entries must differ from \(d\{1,\ldots,8\}\)
+for every positive integer \(d\). For \(k=9\) it must contain no
+distinct Schur triple. For positive entries the latter condition
+is equivalent to the absence of a relation
+\begin{equation}\label{eq:signed}
+   \pm v_i\pm v_j\pm v_h=0
+   \quad\text{with }i,j,h\text{ pairwise distinct}.
+\end{equation}
+
+\begin{proposition}\label{prop:induction}
+Every eligible \(k\)-tuple satisfies \(L(v)\ge\dd_k\).
+\end{proposition}
+
+We prove Proposition~\ref{prop:induction} by strong induction on \(k\).
+The excluded eight-speed family still has \(L(v)\ge1/9\), by taking
+\(t=1/(9d)\). For \(k=1\), put the runner at \(1/2\).
+For two primitive speeds use \(t=1/3\) if neither is divisible
+by three. Otherwise place the multiple of three at \(1/2\) and
+translate the time by \(0,1/3,2/3\). The other speed visits
+three equally spaced points, at least one in \([1/3,2/3]\).
+
+For the remainder of the induction step, fix \(3\le k\le9\) and
+assume Proposition~\ref{prop:induction} for all smaller indices.
+A rational subspace of \(\R^k\) is one spanned by rational vectors.
+
+\begin{lemma}[Plane lemma]\label{lem:plane}
+Let \(E\subseteq\R^k\) be a rational plane through the origin
+containing an eligible vector \(v\). There is an \(x\in E\) such that
+\(\distZ{x_i}\ge\dd_{k-1}\) for every \(i\).
+\end{lemma}
+
+\begin{proof}
+Regard the lines through the origin in \(E\) as a projective
+circle. Mark each direction in which a coordinate vanishes.
+No coordinate form is identically zero, and no two agree up to
+sign, as is seen by evaluating at \(v\). There are at least two
+marks since the coordinate forms span the dual of \(E\).
+
+Call an unmarked direction where two absolute coordinates coincide
+a \emph{crossing}. All marks and crossings are rational directions,
+and there are finitely many, by their defining linear equations.
+Every open interval between consecutive marks contains a crossing.
+Indeed, two coordinates vanishing at opposite ends reverse their
+order in absolute value along a continuous choice of representatives.
+
+Clear denominators at a crossing. The resulting integer vector
+has at most \(k-1\) distinct absolute values, all nonzero.
+For \(k\le8\), the induction hypothesis supplies the desired point
+by scaling that vector. For \(k=9\), the same argument works unless
+every crossing has eight distinct absolute values proportional to
+\(1,\ldots,8\). We derive a contradiction from this last possibility.
+
+\smallskip
+\noindent\emph{Step 1. Each interval contains exactly one crossing.}
+For \(1\le r\le8\), let \(B(r)\) be the increasing list
+\(1,\ldots,8\) with a second copy of \(r\) inserted. Suppose
+two crossings are consecutive inside one interval. Fix the
+coordinate signs and order so that between the two crossings
+the entries are positive and strictly increasing. The same order
+holds weakly at the endpoints. After rescaling, the endpoints
+are \(B(r)\) and \(B(s)\), say \(r\le s\).
+The same three positions satisfy \(x_i+x_j=x_h\) at both endpoints.
+The following list of choices uses one-based indices.
+\[
+  \begin{array}{c|ccccc}
+   &r\ge3&r=2,\ s\le3&r=2,\ s\ge4&r=1,\ s\le2&r=1,\ s\ge3\\
+   \hline
+   (i,j,h)&(1,2,3)&(1,2,4)&(1,3,4)&(1,3,4)&(1,2,3)
+  \end{array}
+\]
+The endpoints span \(E\). Undoing the signs and order gives
+\eqref{eq:signed} on \(v\), a contradiction.
+
+\smallskip
+\noindent\emph{Step 2. The repeated value is the minimum.}
+Exactly one coordinate vanishes at each mark. Otherwise two
+forms vanishing there are proportional with distinct absolute
+factors. Both must cross the magnitude of a coordinate vanishing
+at the other end of the interval, and the two crossings must
+be distinct. Near each endpoint its vanishing coordinate is
+therefore uniquely smallest. These two coordinates must tie
+at the minimum at the unique crossing between them.
+
+\smallskip
+\noindent\emph{Step 3. Compare the two sides of a mark.}
+Fix a mark at which coordinate \(h\) vanishes. Take the crossings
+immediately on either side of it. No other coordinate vanishes
+on the arc joining them through the mark. Normalize one of those
+other coordinates to one to obtain an affine chart, and fix signs
+so that all eight nonvanishing coordinates are positive.
+Rescale the endpoints by positive factors to give each minimum
+magnitude one. The segment between the new endpoints still
+represents the same projective interval.
+
+The \(h\)-coordinates of the two endpoints are \(1,-1\), after
+a possible change of sign. The remaining coordinate pairs, in
+the order of the first endpoint, are \((i,\pi(i))\), where
+\(\pi\) permutes \(1,\ldots,8\). If \(\pi(i)>\pi(i+1)\), the
+corresponding consecutive coordinates coincide at an interior
+point of the segment. This can only be the mark, since there is
+no intervening crossing. The mark is the midpoint, so
+\[
+      i+\pi(i)=i+1+\pi(i+1).
+\]
+The difference of coordinates \(i+1\) and \(i\) thus takes the
+values \(1,-1\) at the two endpoints, exactly as coordinate
+\(h\) does. This gives a forbidden signed triple on \(E\).
+If there is no descent, \(\pi\) is the identity and the entries
+of ranks \(1,2,3\) give such a triple. Both cases contradict
+eligibility.
+\end{proof}
+
+\section{Bounds for a primitive counterexample}\label{sec:bounds}
+
+For this section let \(v\) be an eligible primitive \(k\)-tuple with
+\(L(v)<\dd_k\), and retain the induction hypothesis. Set
+\[
+   R=R_k=\left\lceil\frac{1}{2(\dd_{k-1}-\dd_k)}\right\rceil .
+\]
+The values used below are recorded in Table~\ref{tab:thresholds}.
+
+\begin{table}[htbp]
+\caption{Thresholds and short-vector constants for the induction.}
+\label{tab:thresholds}
+\centering
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\(k\)&3&4&5&6&7&8&9\\
+\midrule
+\(\dd_k\)&\(1/4\)&\(1/5\)&\(1/6\)&\(1/7\)&\(1/8\)&\(2/17\)&\(1/9\)\\
+\(\dd_{k-1}\)&\(1/3\)&\(1/4\)&\(1/5\)&\(1/6\)&\(1/7\)&\(1/8\)&\(2/17\)\\
+\(R_k\)&6&10&15&21&28&68&77\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}[Short vectors]\label{lem:short}
+Let \(w\in\Z^k\setminus\{0\}\). If for some integers \(s,m\) with
+\(m>0\) one has
+\begin{equation}\label{eq:short}
+     w\equiv s v\pmod m,\qquad R\abs{w_i}\le m\quad(1\le i\le k),
+\end{equation}
+then \(w\) is an integer multiple of \(v\).
+\end{lemma}
+\begin{proof}
+Put \(z=(w-sv)/m\in\Z^k\). If \(v,z\) were linearly independent,
+Lemma~\ref{lem:plane} would give \(x=uv+bz\) with
+\(\distZ{x_i}\ge\dd_{k-1}\) for every \(i\). Subtracting an integer
+multiple of \(z\) preserves these distances, so we can arrange
+\(\abs{b}\le 1/2\). Now
+\[
+    x=\left(u-\frac{bs}{m}\right)v+\frac{b}{m}w .
+\]
+The absolute value of each coordinate of the last summand is
+at most \(1/(2R)\). Thus \(u-bs/m\) gives distance at least
+\(\dd_{k-1}-1/(2R)\ge\dd_k\) for all speeds, a contradiction.
+Consequently \(w\) is parallel to \(v\). Primitivity and B\'ezout's
+identity make the scalar integral.
+\end{proof}
+
+\begin{corollary}\label{cor:box}
+Every entry of \(v\) is at most \(H=R^{k-1}\). For \(3\le k\le6\),
+\(\prod_i v_i\le H^k/k\).
+\end{corollary}
+\begin{proof}
+Fix an entry \(M\). Take the coordinatewise fractional parts of
+\(jv/M\) for \(0\le j<M\). These points are distinct, since
+\(M\mid(j-j')v_i\) for all \(i\) implies \(M\mid j-j'\) by
+primitivity. Delete the coordinate corresponding to \(M\), which
+is always zero. Partition the remaining unit cube into
+\(R^{k-1}\) half-open boxes of side \(1/R\). If \(M>R^{k-1}\),
+two points in one box give, by subtraction and multiplication by
+\(M\), a nonzero vector satisfying \eqref{eq:short} with \(m=M\).
+Its deleted coordinate is zero, contrary to Lemma~\ref{lem:short}.
+
+For \(3\le k\le6\), if all \(v_i>H/k\), then \(t=k\dd_k/H\)
+gives \(\dd_k<tv_i\le k\dd_k=1-\dd_k\). Thus some entry is at
+most \(H/k\), proving the product bound.
+\end{proof}
+
+For the ordinary thresholds the height \(R^{k-1}\) agrees with
+the bound \(\binom{k+1}{2}^{k-1}\) in \cite{MSS}. For the last
+three induction steps we use the stronger estimate below to
+reduce the number and size of the moduli.
+
+\subsection{A Euclidean bound}
+Set \(d=k-1\) and
+\begin{equation}\label{eq:s}
+  s_0=0,\qquad s_r=4(\dd_{k-r}-\dd_k)^2\quad(1\le r\le d),
+  \qquad A_k=\prod_{r=1}^{d}(s_r-s_{r-1})^{-1}.
+\end{equation}
+
+\begin{proposition}\label{prop:height}
+For \(7\le k\le9\) a primitive counterexample satisfies
+\begin{equation}\label{eq:energy}
+    \sum_{i=1}^k v_i^2\le A_k,\qquad
+    \left(\prod_{i=1}^k v_i\right)^2\le (A_k/k)^k .
+\end{equation}
+In particular, for \(k=9\) each speed is at most \(91\,402\,026\).
+\end{proposition}
+
+\begin{proof}
+We first construct a basis \(v,w_1,\ldots,w_d\) of \(\Z^k\).
+After choosing \(v,w_1,\ldots,w_{j-1}\), project \(\Z^k\)
+orthogonally onto the orthogonal complement of their span.
+Choose a shortest nonzero vector \(u_j\) in that projection
+and an integral lift \(w_j\). Write \(\ell_j=\abs{u_j}_2^2\),
+where \(\abs{\cdot}_2\) is Euclidean length.
+
+To justify the construction, complete \(v\) to a unimodular
+basis using the Euclidean algorithm. At each step the projections
+of the remaining basis vectors are linearly independent and
+generate the projected group. This group is therefore a lattice.
+A shortest nonzero vector exists and is primitive in that lattice.
+A unimodular change of the remaining basis vectors makes it
+the next projected basis vector. Any other integral lift differs
+by an integer combination of the already chosen vectors, so it
+also gives a basis.
+
+The determinant of the basis and its Gram--Schmidt
+orthogonalization give
+\begin{equation}\label{eq:det}
+   \left(\sum_i v_i^2\right)\prod_{j=1}^d\ell_j=1,\qquad
+   \ell_{j+1}\ge\tfrac34\ell_j\quad(1\le j<d).
+\end{equation}
+For the second assertion, project \(w_{j+1}\) into the space in
+which \(u_j\) was chosen. The result has the form \(u_{j+1}+c u_j\).
+Subtract the nearest integer multiple of \(u_j\). The nonzero
+lattice vector obtained in this way has squared length at most
+\(\ell_{j+1}+\ell_j/4\) and at least \(\ell_j\).
+
+\smallskip
+\noindent\emph{Initial sums.}
+Let \(E_r=\operatorname{span}_{\R}(v,w_1,\ldots,w_r)\).
+For \(1\le r\le d\) we claim that \(E_r\) contains a point with
+all coordinate distances at least \(\dd_{k-r}\).
+For \(r=1\) this is Lemma~\ref{lem:plane}. For \(r\ge2\) start
+with \(y=v\) and mark every coordinate equal to one. While fewer
+than \(r+1\) coordinates are marked, choose a nonzero rational
+direction \(q\in E_r\) vanishing on them. This is possible since
+\(E_r\) is rational of dimension \(r+1\). Change the sign of \(q\)
+if necessary so that \(q_i>0\) for some \(i\). Replace \(y\) by
+\[
+       y-\lambda q,\qquad
+       \lambda=\min_{q_i>0}\frac{y_i-1}{q_i}.
+\]
+Every coordinate remains at least one and a new coordinate can
+be marked. The resulting rational vector has at most \(k-r\le7\)
+distinct positive coordinates. Clearing denominators and applying
+induction proves the claim.
+
+Express this point in the orthogonal basis \(v,u_1,\ldots,u_r\).
+In descending order \(j=r,\ldots,1\), subtract an integer multiple
+of \(w_j\) to bring the coefficient of \(u_j\) into
+\([-1/2,1/2]\). The coefficient of \(u_j\) in \(w_j\) is one,
+and those of the later \(u_i\) vanish. Thus, modulo an integer
+vector, the point has the form \(tv+e\), where
+\[
+    \abs{e}_2^2\le \frac14\sum_{j=1}^r\ell_j.
+\]
+Some \(\distZ{tv_i}<\dd_k\), so
+\(\abs{e_i}\ge\dd_{k-r}-\dd_k\) for that \(i\). Hence
+\begin{equation}\label{eq:initial}
+     \sum_{j=1}^r\ell_j\ge s_r .
+\end{equation}
+
+\smallskip
+\noindent\emph{Arbitrary subsums.}
+Substitution from \eqref{eq:delta} gives
+\(s_{r+1}>s_r\) and \(3s_{r+1}\ge7s_r\) for \(0\le r<d\).
+These inequalities involve only rational numbers. For example,
+one may express all the thresholds with denominator \(42\,840\).
+We show by descending induction on \(r\) that \emph{any} \(r\)
+of the \(\ell_j\) have sum at least \(s_r\).
+The initial segment satisfies \eqref{eq:initial}. Every other
+\(r\)-element subset contains \(j+1\) but omits \(j\) for some \(j\).
+Inserting \(j\) increases the sum by a factor at most \(7/3\),
+by \eqref{eq:det}. The enlarged sum is at least
+\(s_{r+1}\ge 7s_r/3\) by the induction hypothesis.
+
+\smallskip
+\noindent\emph{Product estimate.}
+Sort the \(\ell_j\) as \(b_1\le\cdots\le b_d\) and put
+\(a_j=s_j-s_{j-1}>0\). The preceding argument gives
+\(D_r=\sum_{j=1}^r(b_j-a_j)\ge0\).
+Summation by parts yields
+\[
+  \sum_{j=1}^d\frac{b_j-a_j}{b_j}
+  =\frac{D_d}{b_d}+
+    \sum_{j=1}^{d-1}D_j\left(\frac1{b_j}-\frac1{b_{j+1}}\right)
+  \ge0.
+\]
+Since \(\log(a_j/b_j)\le a_j/b_j-1\), we obtain
+\(\prod_j\ell_j=\prod_j b_j\ge\prod_j a_j\).
+The determinant identity in \eqref{eq:det} now proves the first
+part of \eqref{eq:energy}. The arithmetic-geometric mean
+inequality applied to the squares proves the second. Finally,
+\[
+  A_9=\frac{161099953370303920358400}{19283407}
+    < 91\,402\,027^2 ,
+\]
+which gives the asserted integer bound.
+\end{proof}
+
+\section{Reduction to finitely many residue classes}\label{sec:tests}
+
+\subsection{Choosing a modulus}
+Define \(B_k=H^k/k\) for \(3\le k\le6\) and
+\(B_k=(A_k/k)^{k/2}\) for \(7\le k\le9\).
+For each \(k\) choose a set \(\PP_k\) of pairwise coprime
+integers greater than one such that
+\begin{equation}\label{eq:product}
+   \prod_{p\in\PP_k}p>B_k.
+\end{equation}
+If every \(p\in\PP_k\) divided at least one speed in a primitive
+counterexample, their product would divide \(\prod_i v_i\).
+This contradicts Corollary~\ref{cor:box} or
+Proposition~\ref{prop:height}. Some \(p\) therefore divides
+none of the speeds.
+
+When \(p\dd_k\le1\), the time \(1/p\) works immediately. We call
+these moduli \emph{direct}. All the others in the chosen sets are
+odd primes. Table~\ref{tab:counts} gives the counts. The lists in
+Appendix~\ref{app:lists} allow \eqref{eq:product} to be checked
+with integer arithmetic, squaring both sides for \(k\ge7\).
+
+\begin{table}[htbp]
+\centering
+\caption{Moduli used in the induction. Each column corresponds
+to a number of moving speeds.}
+\label{tab:counts}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+\(k\)&3&4&5&6&7&8&9&Total\\
+\midrule
+Direct cases&2&3&3&4&4&4&4&24\\
+Prime searches&3&7&14&21&16&24&32&117\\
+\midrule
+All moduli&5&10&17&25&20&28&36&141\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Four certificates}
+Fix \(p\in\PP_k\) and put \(N=p\,2^{16}\).
+Write \(\dd_k=a/b\) in lowest terms. For \(m>0\) define
+\[
+ F_m(y)=\min\{y\bmod m,\ m-(y\bmod m)\},\qquad
+ Y_i(s,m)=F_m(sx_i).
+\]
+Here \(y\bmod m\) is the least nonnegative residue. We use
+\(x=(x_1,\ldots,x_k)\) for a row of residues and
+\(Y(s,m)=(Y_1(s,m),\ldots,Y_k(s,m))\).
+
+\begin{definition}\label{def:exhausted}
+Write \(\Exh(k,p)\) if for every integer row \(x\) with
+\begin{equation}\label{eq:inputs}
+  0\le x_i<N,\qquad p\nmid x_i\ \text{for all }i,\qquad
+  x_i\ \text{odd for at least one }i,
+\end{equation}
+there is a positive divisor \(m\) of \(N\) for which one of
+\textup{(A)}--\textup{(D)} below holds. In these tests \(s\) is
+an integer with \(0\le s<m\).
+\end{definition}
+
+\smallskip
+\noindent\textbf{(A) A common time.}
+For some \(s\), \(bY_i(s,m)\ge am\) for every \(i\).
+
+\smallskip
+\noindent\textbf{(B) A count of translates.}
+We have \(m>1\) and, writing \(g_i=\gcd(x_i,m)\),
+\begin{equation}\label{eq:shift}
+    \sum_{i:\,m\nmid x_i}
+       g_i\left\lceil\frac{2am}{b g_i}\right\rceil < m .
+\end{equation}
+
+\smallskip
+\noindent\textbf{(C) A short vector.}
+For some \(s\), the row \(Y=Y(s,m)\) is nonzero,
+\(RY_i\le m\) for every \(i\), and one of the following holds.
+\begin{itemize}
+\item The row has a zero or a repeated entry. Alternatively, for
+\(k=9\) it contains a distinct Schur triple, or for \(k=8\) its
+entries form \(d\{1,\ldots,8\}\) for some positive integer \(d\).
+\item There are integers \(0\le u<q\le bm\) such that
+\(bF_q(uY_i)\ge aq\) for every \(i\).
+\end{itemize}
+
+\noindent\textbf{(D) A shift preserving eight distances.}
+We have \(k=9\), and for some \(s\), index \(i\), and integer \(j\ge0\),
+\begin{equation}\label{eq:protected}
+   9jY_i(s,m)\ge m,\qquad
+   153jY_h(s,m)\le m\quad(h\ne i).
+\end{equation}
+The first inequality forces \(Y_i>0\). We may decrease \(j\)
+to \(\lceil m/(9Y_i)\rceil\le m\), so this test too has a finite
+range.
+
+\begin{lemma}\label{lem:close}
+Suppose that \(v\) is eligible and primitive, and that
+\(v_i\equiv x_i\pmod m\) for every \(i\). If any of
+\textup{(A)}--\textup{(D)} holds, then \(L(v)\ge\dd_k\).
+\end{lemma}
+\begin{proof}
+In case \textup{(A)}, take \(t=s/m\).
+
+In case \textup{(B)}, first find a time that works for the speeds
+divisible by \(m\). They form a proper subset by primitivity.
+Use the induction hypothesis, allowing the eight-speed exception
+at threshold \(1/9\), or take any time if the subset is empty.
+Adding \(j/m\) for \(0\le j<m\) leaves these positions fixed.
+Each remaining speed visits \(m/g_i\) equally spaced positions,
+each \(g_i\) times. The forbidden arc is open and has length
+\(2a/b\). If it contains \(n\ge1\) of the distinct positions,
+then \((n-1)g_i/m<2a/b\). Thus at most
+\(g_i\lceil 2am/(b g_i)\rceil\) translates are lost to this speed.
+By \eqref{eq:shift} at least one translate works for all of them.
+For instance, at \(m=2\) this applies to a row with just one odd
+entry.
+
+In case \textup{(C)}, suppose to the contrary that \(L(v)<\dd_k\).
+Assign signs to the \(Y_i\) to give an integer vector congruent
+to \(sv\) modulo \(m\). By Lemma~\ref{lem:short}, \(Y=cv\) for
+a positive integer \(c\), after taking absolute values. This
+rules out every exclusion in the first alternative of \textup{(C)}.
+In the second alternative, \(u/q\) works for \(Y\), so \(cu/q\)
+works for \(v\). To find a witness for \(Y\) the search may try
+the entering endpoints \((a+bj)/(bY_i)\), with \(0\le j<Y_i\),
+by Lemma~\ref{lem:endpoint}. Their denominators are at most \(bm\).
+
+In case \textup{(D)}, every eight-element subset of the speeds
+has maximum loneliness at least \(2/17\). Indeed, the exceptional
+family contains \(d,2d,3d\), which would violate the hypothesis
+on \(v\). Choose a time attaining \(2/17\) or better for the eight
+speeds other than \(v_i\). A change in time of \(ns/m\), with
+\(\abs{n}\le j\), moves each of those eight runners by at most
+\(jY_h(s,m)/m\le 1/153\) on the circle. All eight therefore remain
+at distance at least \(1/9\).
+
+If the remaining runner is too close to zero, take a signed
+representative of its position of magnitude less than \(1/9\).
+One step has magnitude \(\beta=Y_i(s,m)/m\le1/2\) modulo one.
+Choose the sign of the step to move away from zero, and let \(n\)
+be the first positive integer with \(n\beta\ge1/9\). By
+\eqref{eq:protected}, \(n\le j\). The magnitude of the resulting
+real representative is at least \(1/9\) and less than
+\(2/9+1/2<8/9\), as required.
+\end{proof}
+
+The implementation of \textup{(D)} looks in particular for
+eight entries at most \(8\) and a single larger entry after
+modular multiplication. With \(j=\floor{m/1224}\), the eight
+upper bounds follow from \(1224=8\cdot153\). The lower bound
+is checked separately.
+
+\begin{corollary}\label{cor:reduction}
+If \(\Exh(k,p)\) holds for every \(p\in\PP_k\), then the
+\(k\)-th step of Proposition~\ref{prop:induction} follows.
+\end{corollary}
+\begin{proof}
+For a primitive counterexample choose \(p\in\PP_k\) dividing
+no speed, as above. Set \(x_i=v_i\bmod N\). Since \(N\) is
+even and \(v\) is primitive, some \(x_i\) is odd. Thus
+\eqref{eq:inputs} holds. The divisor \(m\) supplied by
+Definition~\ref{def:exhausted} preserves the congruences
+\(x_i\equiv v_i\pmod m\), contradicting Lemma~\ref{lem:close}.
+\end{proof}
+
+\begin{remark}
+The residues in \eqref{eq:inputs} may coincide and may satisfy
+sum relations. The eligibility hypothesis concerns the original
+speeds. In \textup{(C)} it applies to the short row only after
+parallelism has been established.
+\end{remark}
+
+\section{Exhaustion and completion of the proof}\label{sec:search}
+
+We describe how the finite calculation covers every row in
+Definition~\ref{def:exhausted}. Permutations, individual changes
+of sign and multiplication of the whole row by a unit modulo
+\(N\) preserve the availability of certificates. Indeed,
+folding removes signs, a common unit can be absorbed into the
+multiplier \(s\), and the greatest common divisors in \textup{(B)}
+do not change. At the initial odd prime \(p\), every nonzero
+scalar modulo \(p\) has an odd representative coprime to \(N\).
+
+\subsection{Initial residues at a prime}
+Fold the entries into \(\{1,\ldots,(p-1)/2\}\). If they are
+all the same, normalize the common value to \(1\) and use
+numerator \((p-1)/2\) in \textup{(A)}. Otherwise set
+\[
+    c=\min_{x\ne y} F_p(yx^{-1}),
+\]
+where the minimum is over ordered pairs of distinct folded
+entries and the inverse is taken modulo \(p\). A minimizing
+pair can be scaled to \(1,c\). For any two distinct entries,
+both folded quotients must be at least \(c\). We call such
+entries compatible, and also allow an entry to repeat.
+
+For each \(c\), extend \(1,c\) to a multiset of \(k\) entries.
+Let \(G(y)\) consist of the numerators \(1\le t\le(p-1)/2\)
+satisfying \(bF_p(ty)\ge ap\). Maintain a set \(T\) of numerators
+that work on every chosen entry and a set \(U\) of entries
+compatible with the choices so far. If \(T\ne\varnothing\),
+choose \(t\in T\). Every completion that fails \textup{(A)}
+must contain an element \(y\in U\) with \(t\notin G(y)\).
+Branch on the first such element of that completion in a fixed
+order. Exclude only earlier elements that also spoil \(t\).
+The chosen \(y\) stays available for repetitions. Replace \(T\)
+by \(T\cap G(y)\) and restrict \(U\) by compatibility with \(y\).
+If \(T=\varnothing\), allow all compatible completions.
+
+With one slot left an entry \(y\) can be discarded by
+\textup{(A)} when \(T\cap G(y)\ne\varnothing\). With two slots
+left, the corresponding test for a pair \(y,z\) is
+\begin{equation}\label{eq:pair}
+       T\cap G(y)\cap G(z)\ne\varnothing .
+\end{equation}
+A \emph{single} numerator must work for both entries.
+For example, when \(k=4\) and \(p=13\), the entries \(1,2\)
+leave \(T=\{3,4,5\}\). The entries \(3\) and \(4\) individually
+retain \(\{3\}\) and \(\{4,5\}\), respectively. Their pair
+survives the test because these sets are disjoint.
+
+The search can omit equivalent complete rows. Among the
+normalizations containing \(1,c\), minimize \(\sum_i16^{x_i}\)
+on the folded entries. The optimized test skips a row only
+when it exhibits a permitted normalization of strictly smaller
+weight. A minimum-weight representative therefore survives.
+
+\subsection{Doubling the modulus}
+Each occurrence of a folded residue \(x\) lifts to \(x\) or
+\(m-x\), independently of all other occurrences. At \(2p\)
+we keep the rows with at least one odd entry. A row with just
+one odd entry is settled by \textup{(B)}. Otherwise an odd entry
+is a unit modulo \(2p\) and can be normalized to \(1\).
+At all later lifts we can keep this leading entry equal to \(1\).
+For even \(m\), multiplication by \(1+m\) is invertible modulo
+\(2m\), fixes the previous residues modulo \(m\), and interchanges
+the two lifts of \(1\) up to sign.
+
+An even numerator at \(2m\) gives a time already tested at \(m\).
+The search checks odd numerators against many lifts at once.
+A lift is discarded only upon finding a certificate. All other
+lifts pass to the next level. At \(p\,2^{16}\), an unresolved
+branch causes the calculation to fail.
+
+\begin{proposition}[Finite calculation]\label{prop:finite}
+For each \(3\le k\le9\) and each \(p\in\PP_k\) in
+Appendix~\ref{app:lists}, the assertion \(\Exh(k,p)\) holds.
+\end{proposition}
+\begin{proof}[Computer-assisted proof]
+For the \(24\) direct cases take \(m=p\) and \(s=1\).
+Since \(p\nmid x_i\), each \(F_p(x_i)\) is at least one, so
+\(bF_p(x_i)\ge b\ge ap\). This also handles composite moduli.
+
+For the \(117\) remaining cases the computation uses the
+prime enumeration and lifts just described. The calculation
+for a complete normalized row checks either a certificate
+at the current modulus or a successful check of every lift
+that has not already been eliminated. Induction from the
+last level gives a certificate somewhere on each path.
+The initial enumeration covers every admissible row up to the
+symmetries above. Section~\ref{sec:formal} identifies the
+proof terms and explains how to reproduce the finite checks.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:induction} and
+Theorem~\ref{thm:main}]
+The cases of one and two speeds were settled in
+Section~\ref{sec:plane}. At each subsequent step, the
+induction hypothesis gives Lemmas~\ref{lem:plane},
+\ref{lem:short} and~\ref{lem:close}, and the product bound
+selects a modulus. Proposition~\ref{prop:finite} and
+Corollary~\ref{cor:reduction} complete the induction. Taking
+\(k=9\) proves \eqref{eq:target}. Applying
+Lemma~\ref{lem:endpoint} with \(\dd=1/9\) gives the claimed
+form of the earliest time, which lies strictly between zero and one.
+\end{proof}
+
+\section{Formalization and reproducibility}\label{sec:formal}
+
+\subsection{The theorem in Lean}
+The statement \code{Nine.nine\_runners} in \code{formal/Nine.lean}
+uses the metric on \(\R/\Z\). The hypothesis on sums quantifies over
+three pairwise distinct indices. The conclusion requires \(0<t<1\)
+and allows equality at distance \(1/9\). The same file gives the
+finite-set formulation \code{Nine.nine\_speeds} and the rational
+witness \code{Nine.rational\_witness}. In the integer formulation
+\code{Nine.arithmetic}, one finds \(i,j\) with \(0\le j<v_i\)
+such that, for \(q=9v_i\),
+\[
+       9 F_q\bigl((9j+1)v_h\bigr)\ge q
+       \qquad(1\le h\le 9).
+\]
+This is exactly \eqref{eq:target} at the entering endpoint
+\(t=(9j+1)/q\).
+
+\subsection{Verification of the search}
+The proof separates the meaning of a certificate from the
+algorithm that finds it. The predicate \code{Exhausted} in
+\code{Definitions/Sieve.lean} implements
+Definition~\ref{def:exhausted}. The theorems
+\code{closed\_forces\_win} and \code{exhaustion\_impossible}
+in \code{Proof/Exhaustion.lean} prove the implications used
+in Lemma~\ref{lem:close} and Corollary~\ref{cor:reduction}.
+These paths are relative to \code{formal/Nine}.
+
+For \(3\le k\le7\) the files \code{Row3.lean} through
+\code{Row7.lean} in \code{Certificates} verify
+the corresponding rows. For \(k=8,9\) the \(24\) and \(32\) prime searches,
+respectively, are divided into smaller theorems. Each division
+requires proofs for all resulting subproblems. In particular,
+a proof for a set of possible next entries must account for every
+entry in that set. The predicates \code{Done}, \code{Pool} and
+\code{LastPool} in the search code state these obligations.
+Tables of admissible numerators and compatible residues are encoded by integers.
+For example, to test a block of \(128\) times on several lifts
+at once, one allocates \(129\) bits to each lift. The extra bit
+marks the fields in which no time succeeds.
+
+The theorems \code{fastLift\_sound} and \code{nineLift\_sound}
+justify the tests at the leaves. The theorem
+\code{Search.checked\_sound} then yields \(\Exh(k,p)\) for
+the prime in question. At the final step \code{done\_nine}
+combines the prime searches with the four direct cases.
+The product estimate gives \code{stage\_nine} and hence
+\code{Nine.answer}. Lean checks the finite equalities by kernel
+reduction, including \code{decide +kernel}. The source generators
+choose how to divide the work. The kernel checks the proofs they
+produce, independently of the calculation in Appendix~\ref{app:census}.
+
+As an additional check, \code{formal/Audit.lean} restates the
+question directly using the distance on the unit circle, and
+also restates the integer inequalities above. Both statements
+are then proved by applying the corresponding public theorems.
+
+\subsection{Computing the earliest time}
+The proof of Lemma~\ref{lem:endpoint} suggests a way to avoid
+sorting the entire list of endpoints. For a speed \(x\), the
+number of entering endpoints reached by time \(t\ge0\) is
+\[
+     c_x(t)=\floor{xt+8/9}.
+\] If \(xt+1/9>c_x(t)\),
+this speed is outside the allowed arc and cannot return before
+\((c_x(t)+1/9)/x\). Starting at zero, advance to the largest
+of the proposed return times. No earlier solution is skipped.
+Each step increases \(\sum_{x\in V}c_x(t)\), which is at most
+\(\sum_{x\in V}x\) for \(t<1\). If there is no proposed return
+time, every speed is in the allowed arc. If time one is reached
+without success, periodicity rules out a solution.
+
+For instance, Example~\ref{ex:sample} gives the sequence
+\(0,\ 1/45,\ 10/369,\ 5/171\). The function \code{Nine.FirstTime.solve}
+works with rational numbers for any nonempty finite family of
+positive integer speeds. For the inputs of Theorem~\ref{thm:main},
+\code{Nine.earliest\_time} proves that its output is the least
+nonnegative solution.
+
+\subsection{Reproduction}
+The project uses Lean 4.34.1 and Mathlib revision
+\code{d13f23b723b8}. With Elan, Git and Python 3.9 or later
+installed, run the following commands from the root of
+the proof archive.
+\begin{quote}
+\small\ttfamily
+(cd formal \&\& lake exe cache get)\\
+./check -{}-fresh -{}-workers 3
+\end{quote}
+These commands fetch the library cache and rebuild the project
+in a fresh directory, checking up to three prime files at once.
+A local build verified both formulations and the minimality
+assertion. Their transitive axiom lists contain only
+\code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+
+\appendix
+\section{Moduli used in the finite proof}\label{app:lists}
+
+Each row of Table~\ref{tab:lists} consists of pairwise coprime
+moduli. Let \(P\) be their product. To check \eqref{eq:product},
+compare \(kP\) with \(H^k\) for \(3\le k\le6\) and \(k^kP^2\)
+with \(A_k^k\) for \(7\le k\le9\). The exact products are in
+\code{audit/bounds.json}.
+
+\begin{table}[htbp]
+\caption{The sets \(\PP_k\) used in Proposition~\ref{prop:finite}.}
+\label{tab:lists}
+\centering
+\small
+\begin{tabular}{@{}clp{.752\linewidth}@{}}
+\toprule
+\(k\) & Direct moduli & Primes searched\\
+\midrule
+3 & 3, 4 & \raggedright 11, 13, 19\tabularnewline
+\addlinespace[3pt]
+4 & 3, 4, 5 & \raggedright 13, 17, 19, 23, 29, 37, 41\tabularnewline
+\addlinespace[3pt]
+5 & 3, 4, 5 & \raggedright 11, 17, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71\tabularnewline
+\addlinespace[3pt]
+6 & 3, 4, 5, 7 & \raggedright 13, 19, 23, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107\tabularnewline
+\addlinespace[3pt]
+7 & 3, 5, 7, 8 & \raggedright 23, 31, 43, 47, 53, 59, 61, 67, 71, 79, 83, 97, 101, 103, 107, 109\tabularnewline
+\addlinespace[3pt]
+8 & 3, 5, 7, 8 & \raggedright 17, 23, 31, 41, 47, 59, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151\tabularnewline
+\addlinespace[3pt]
+9 & 5, 7, 8, 9 & \raggedright 31, 43, 47, 53, 59, 61, 67, 71, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197\tabularnewline
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{A second finite calculation}\label{app:census}
+
+One can replace Proposition~\ref{prop:height} by the elementary
+bound \(H=R^{k-1}\) of Corollary~\ref{cor:box} and use only
+tests \textup{(A)}--\textup{(C)}. For each \(k\) take consecutive
+primes starting at \(11\) until their product exceeds \(H^k\).
+Since \(\prod_i v_i\le H^k\), some prime on this list divides
+none of the speeds.
+
+The program \code{sieve/roots.cpp} enumerates the sets of distinct
+entries of folded rows, called their supports, subject to the
+least-quotient condition of Section~\ref{sec:search}. When no
+numerator remains, all compatible extensions through size \(k\)
+are included. For each support the program keeps a lexicographically
+least normalization and restores all positive multiplicities
+summing to \(k\).
+
+The program \code{sieve/lifts.cpp} tests odd numerators, shifts
+and short vectors. After normalizing an odd entry to \(1\), a
+short vector must have \(F_m(s)\le m/R\) in that coordinate.
+It suffices to try multipliers through \(\floor{m/R}\) up to sign.
+Each surviving branch is lifted or reported as unresolved.
+
+\begin{table}[htbp]
+\centering
+\caption{The calculation with consecutive primes. A visit is a
+call to the lifting procedure at depth \(e\) with \(m=p\,2^e\),
+including \(e=0\).}
+\label{tab:census}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+\(k\)&Primes&Last prime&Supports&Visits&Max.\ depth\\
+\midrule
+3 & 5 & 23 & 10 & 16 & 1 \\
+4 & 9 & 41 & 48 & 160 & 3 \\
+5 & 16 & 71 & 203 & 906 & 4 \\
+6 & 24 & 107 & 994 & 4\,503 & 5 \\
+7 & 34 & 163 & 5\,240 & 43\,124 & 4 \\
+8 & 52 & 263 & 98\,770 & 1\,788\,077 & 7 \\
+9 & 66 & 349 & 2\,425\,125 & 764\,527\,876 & 13 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All \(206\) prime searches finished with zero unresolved branches.
+Table~\ref{tab:census} records the counts. Running
+\code{python3 -B sieve/census.py 3} recompiles the programs
+and compares the counts and support digests with those of the
+original run. The \(141\) cases in Table~\ref{tab:counts}
+belong to the separate Lean calculation.
+
+\section*{Use of artificial intelligence}
+OpenAI Codex was used extensively to develop the mathematical
+argument, write and test the search programs, construct the Lean
+formalization, and draft and revise this manuscript.
+
+\begin{thebibliography}{9}
+\raggedright
+
+\bibitem{MSS}
+R.~D. Malikiosis, F.~Santos and M.~Schymura,
+\emph{Linearly-exponential checking is enough for the Lonely Runner
+Conjecture and some of its variants},
+\arxivref{2411.06903v2} (2025).
+
+\bibitem{Rosenfeld}
+M.~Rosenfeld,
+\emph{The lonely runner conjecture holds for nine runners},
+\arxivref{2512.01912v2} (2026).
+
+\bibitem{Davis8}
+Solved Conjectures,
+\href{https://itsdavis.com/solved-conjectures/results/eight-speed-spectrum/proof/}
+{\emph{The eight-speed Loneliness Spectrum Conjecture}},
+\texttt{itsdavis.com} (accessed 22~Dec.~2026).
+
+\bibitem{Davis7}
+Solved Conjectures,
+\href{https://itsdavis.com/solved-conjectures/results/seven-speed-spectrum/proof/}
+{\emph{The seven-speed loneliness spectrum below one seventh}},
+\texttt{itsdavis.com} (accessed 22~Dec.~2026).
+
+\bibitem{Trakul}
+T.~Trakulthongchai,
+\emph{Nine and ten lonely runners},
+\arxivref{2511.22427v2} (2026).
+
+\bibitem{YGKB}
+H.~Yi, K.~Gill, R.~Kim and B.~Bu,
+\emph{Barely lonely runners: four to seven speeds and short odd relations},
+\arxivref{2610.40694v3} (2026).
+
+\end{thebibliography}
+\end{document}

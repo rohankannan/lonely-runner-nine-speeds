@@ -1,0 +1,1 @@
+Given nine distinct positive integer speeds, none of which is the sum of two distinct others, must there exist a time when all nine runners are simultaneously at least (1/9) of a lap from their common starting point on a circular track?

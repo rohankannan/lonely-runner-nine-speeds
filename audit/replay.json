@@ -1,0 +1,14 @@
+{
+  "task": 85,
+  "claim": "nine-proof",
+  "prior": "accepted",
+  "receipt": "f79ed4be94f98369c015731d99b70ae1be046bcc46095f31e01d5c032ab565a4",
+  "matched": true,
+  "changes": [],
+  "recheck": {
+    "valid": true,
+    "detail": "Clean compilation of 152 project modules from the supplied archive. No project object cache. Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release), Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612. Source tree SHA-256 ae9b65cf4a430133e151148662a642b93f7cbb395162b3968c5942d441299bb2. External object snapshot SHA-256 15dd9c75bd32f14a81c56c91b77100a94fc02ae5c6210b74a46baf105daf655f. Checked terms and transitive axioms {\"Nine.answer\": [\"Classical.choice\", \"Quot.sound\", \"propext\"], \"Nine.arithmetic\": [\"Classical.choice\", \"Quot.sound\", \"propext\"], \"Nine.earliest_time\": [\"Classical.choice\", \"Quot.sound\", \"propext\"], \"Nine.nine_runners\": [\"Classical.choice\", \"Quot.sound\", \"propext\"], \"Nine.nine_speeds\": [\"Classical.choice\", \"Quot.sound\", \"propext\"], \"Nine.rational_witness\": [\"Classical.choice\", \"Quot.sound\", \"propext\"], \"NineHarnessArithmetic\": [\"Classical.choice\", \"Quot.sound\", \"propext\"], \"NineHarnessCertificate\": [\"Classical.choice\", \"Quot.sound\", \"propext\"]}.",
+    "status": "verified",
+    "sha256": "e0c6450172b14992db3acab33e7725bf9c6e0a659e90e3d2a7c26f65fa12b0a4"
+  }
+}

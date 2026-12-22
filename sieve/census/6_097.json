@@ -1,0 +1,9 @@
+{
+  "k": 6,
+  "p": 97,
+  "count": 8,
+  "sha": "cb6be6f0423ab2ba13ce0f7860358e9a8bb0ecef1df3f68d7c8bee5b41869cac",
+  "roots": "97 # 24/0 107/0 633/0 4154/0 0/8 0.000298416s",
+  "lifts": "97 K=6 odd=2 8/0 5/1 1/1 exempt=0 skip=8 leaves=0 t=0.000109333",
+  "seconds": 0.0085
+}

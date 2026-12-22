@@ -1,0 +1,9 @@
+{
+  "k": 6,
+  "p": 23,
+  "count": 21,
+  "sha": "0c9c9dff11076de0bdc0a519ecd67180ee2ba5a7c59397ba205bd2fbc4bc32da",
+  "roots": "23 # 5/0 6/0 12/0 21/4 0/17 6.3625e-05s",
+  "lifts": "23 K=6 odd=2 37/0 190/0 100/0 10/2 2/2 exempt=0 skip=101 leaves=0 t=0.00019725",
+  "seconds": 0.0077
+}

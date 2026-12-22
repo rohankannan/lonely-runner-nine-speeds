@@ -1,0 +1,8 @@
+'verified_question' depends on axioms: [propext, Classical.choice, Quot.sound]
+'verified_integer_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.nine_runners' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.nine_speeds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.rational_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.earliest_time' depends on axioms: [propext, Classical.choice, Quot.sound]
